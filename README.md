@@ -1,36 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Jadwal Sholat
 
-## Getting Started
+Aplikasi web jadwal waktu sholat berbasis lokasi pengguna, menggunakan data resmi Kementerian Agama RI. Dibangun dengan Next.js 16 dan Ant Design v6.
 
-First, run the development server:
+## Fitur
+
+- **Deteksi lokasi otomatis** — menggunakan Geolocation API browser untuk mendapatkan koordinat pengguna
+- **Data Kemenag RI** — jadwal sholat dari API AlAdhan dengan metode perhitungan Kemenag (method 20)
+- **5 waktu sholat** — Subuh, Dzuhur, Ashar, Maghrib, Isya beserta penanda waktu sholat saat ini
+- **Jam digital live** — jam berjalan real-time di header
+- **Cache tahunan** — data 365 hari disimpan di localStorage, hanya fetch ulang setahun sekali
+- **Dark / Light mode** — toggle tema dengan persistensi ke localStorage, fallback ke preferensi sistem
+- **Notifikasi sholat** — jadwalkan notifikasi browser untuk semua waktu sholat yang tersisa hari ini (tab harus tetap terbuka)
+- **PWA (Progressive Web App)** — bisa di-install di HP atau desktop, asset di-cache untuk akses cepat
+
+## Tech Stack
+
+| Teknologi | Versi | Keterangan |
+|---|---|---|
+| Next.js | 16.2.6 | App Router, webpack mode |
+| React | 19.2.4 | — |
+| TypeScript | 5 | — |
+| Ant Design | 6.3.7 | UI components |
+| Tailwind CSS | 4 | Utility classes |
+| @ducanh2912/next-pwa | 10.x | Service worker & PWA |
+
+## API yang Digunakan
+
+- **AlAdhan** — `https://api.aladhan.com/v1/calendar/{year}` — kalender sholat tahunan
+- **Nominatim (OpenStreetMap)** — `https://nominatim.openstreetmap.org/reverse` — nama kota dari koordinat
+
+## Menjalankan Aplikasi
+
+### Development
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+> Catatan: PWA (service worker) dinonaktifkan di mode development.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Production
 
-## Learn More
+```bash
+npm run build
+npm start
+```
 
-To learn more about Next.js, take a look at the following resources:
+Build menggunakan webpack (bukan Turbopack) karena kompatibilitas dengan next-pwa.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Changelog
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### v1.0.0 — 14 Mei 2026
 
-## Deploy on Vercel
+Rilis pertama.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Halaman utama dengan 5 kartu waktu sholat berdasarkan lokasi GPS
+- Jam digital live update setiap detik
+- Data dari API Kementerian Agama RI via AlAdhan (method 20)
+- Cache localStorage per tahun — fetch ulang hanya jika data tidak ada atau expired
+- Nama kota dari reverse geocoding Nominatim (bahasa Indonesia)
+- Penanda "Sekarang" pada waktu sholat aktif
+- Dark mode dan Light mode dengan toggle FloatButton
+- Tema tersimpan di localStorage, fallback ke `prefers-color-scheme`
+- Header gradien hijau (light) dan gelap (dark) dengan aksen emas `#c9a84c`
+- Tombol refresh untuk memaksa fetch ulang data
+- Notifikasi browser untuk waktu sholat hari ini (dijadwalkan via `setTimeout`)
+- PWA support: `manifest.json`, service worker, ikon 192×192 dan 512×512
+- Bisa di-install ke homescreen HP (Android/iOS) atau desktop Chrome
